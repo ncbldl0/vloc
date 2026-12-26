@@ -1,0 +1,5 @@
+# 构建产物与第三方大体积依赖（tools 215M，不入库）
+build/
+tools/
+*.idsig
+*.apk

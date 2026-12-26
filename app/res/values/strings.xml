@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">虚拟定位</string>
+    <string name="title">虚拟定位 · 企业微信 / 钉钉</string>
+    <string name="subtitle">LSPosed 模块 · 坐标一律使用 GCJ-02（高德/腾讯坐标系）</string>
+    <string name="label_enabled">启用虚拟定位</string>
+    <string name="label_lat">纬度 (lat)</string>
+    <string name="label_lng">经度 (lng)</string>
+    <string name="label_acc">精度 (米)</string>
+    <string name="label_alt">海拔 (米)</string>
+    <string name="label_scope">生效应用</string>
+    <string name="label_wework">企业微信 (com.tencent.wework)</string>
+    <string name="label_dingtalk">钉钉 (com.alibaba.android.rimet)</string>
+    <string name="label_hide">隐藏 Root / Xposed 检测痕迹</string>
+    <string name="label_wifi">伪造办公 WiFi（SSID / BSSID）</string>
+    <string name="hint_ssid">WiFi 名称，如 Office-WiFi</string>
+    <string name="hint_bssid">BSSID，如 00:11:22:33:44:55</string>
+    <string name="btn_save">保存配置</string>
+    <string name="btn_paste">粘贴「纬度,经度」</string>
+    <string name="btn_wgs">WGS84 → GCJ02</string>
+    <string name="btn_bd">BD09 → GCJ02</string>
+    <string name="btn_picker">打开高德坐标拾取器</string>
+    <string name="tip">使用：① 在 LSPosed 管理器里启用本模块并勾选企业微信、钉钉 ② 这里填好坐标点保存 ③ 强行停止企业微信/钉钉后重新打开 ④ 进打卡页面看定位是否已变。\n\n坐标必须填 GCJ-02（高德坐标拾取器上取到的值）；手机 GPS 里的 WGS84 坐标请点转换按钮。\n\n日志在 LSPosed 管理器 → 日志 里过滤「vloc」。</string>
+</resources>
