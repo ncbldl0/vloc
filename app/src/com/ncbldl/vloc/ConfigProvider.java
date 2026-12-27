@@ -1,4 +1,4 @@
-package com.dsh.vloc;
+package com.ncbldl.vloc;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.dsh.vloc"
+    package="com.ncbldl.vloc"
     android:versionCode="1"
     android:versionName="1.0.0">
 
@@ -27,19 +27,19 @@
             </intent-filter>
         </activity>
 
-        <!-- 被注入进程启动时来要最新配置（com.dsh.vloc.PULL），这里广播回去 -->
+        <!-- 被注入进程启动时来要最新配置（com.ncbldl.vloc.PULL），这里广播回去 -->
         <receiver
             android:name=".ConfigPushReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.dsh.vloc.PULL" />
+                <action android:name="com.ncbldl.vloc.PULL" />
             </intent-filter>
         </receiver>
 
         <!-- 给被注入进程读取配置用（LSPosed 模块与目标 App 不在同一 uid） -->
         <provider
             android:name=".ConfigProvider"
-            android:authorities="com.dsh.vloc.config"
+            android:authorities="com.ncbldl.vloc.config"
             android:exported="true" />
 
         <!-- LSPosed / Xposed 模块声明 -->

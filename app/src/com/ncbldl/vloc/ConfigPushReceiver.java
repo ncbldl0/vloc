@@ -1,20 +1,20 @@
-package com.dsh.vloc;
+package com.ncbldl.vloc;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
 /**
- * 被注入进程（企业微信 / 钉钉）启动时会发 com.dsh.vloc.PULL 请求，
+ * 被注入进程（企业微信 / 钉钉）启动时会发 com.ncbldl.vloc.PULL 请求，
  * 这里把模块 App 里最新的配置广播回去。
  * 解决「企业微信没在运行的时候点保存 → 它只读到旧缓存」的问题。
  */
 public class ConfigPushReceiver extends BroadcastReceiver {
 
     /** 请求动作：目标进程 → 模块 App */
-    private static final String ACTION_PULL = "com.dsh.vloc.PULL";
+    private static final String ACTION_PULL = "com.ncbldl.vloc.PULL";
     /** 配置动作：模块 App → 目标进程（与 HookEntry.ACTION_CONFIG 一致） */
-    private static final String ACTION_CONFIG = "com.dsh.vloc.CONFIG";
+    private static final String ACTION_CONFIG = "com.ncbldl.vloc.CONFIG";
     /** 目标进程包名（与 HookEntry 里的常量一致，这里用字面量避免加载 Xposed 入口类） */
     private static final String PKG_WEWORK = "com.tencent.wework";
     private static final String PKG_DINGTALK = "com.alibaba.android.rimet";

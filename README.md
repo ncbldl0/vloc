@@ -5,7 +5,7 @@
 界面是苹果「液态玻璃」风格，纯代码搭 UI、不依赖 AndroidX，所有交互走解析解弹簧动画。
 
 - 最新 APK 见 [Releases](../../releases)
-- 包名：`com.dsh.vloc`，当前版本 1.0.0
+- 包名：`com.ncbldl.vloc`，当前版本 1.0.0
 - 坐标一律使用 **GCJ-02**（高德 / 腾讯 / 钉钉 / 企业微信的坐标系）
 
 ## 功能
@@ -33,13 +33,13 @@
 
 ## 实现原理
 
-### 入口：`app/src/com/dsh/vloc/HookEntry.java`
+### 入口：`app/src/com/ncbldl/vloc/HookEntry.java`
 
-LSPosed 按 `app/assets/xposed_init` 加载 `com.dsh.vloc.HookEntry`，它实现 `IXposedHookLoadPackage`，只在 `com.tencent.wework` / `com.alibaba.android.rimet` 两个包里干活。hook `android.app.Application.attach(Context)`，在 `afterHookedMethod` 里拿到 `Context` 和 `ClassLoader`：
+LSPosed 按 `app/assets/xposed_init` 加载 `com.ncbldl.vloc.HookEntry`，它实现 `IXposedHookLoadPackage`，只在 `com.tencent.wework` / `com.alibaba.android.rimet` 两个包里干活。hook `android.app.Application.attach(Context)`，在 `afterHookedMethod` 里拿到 `Context` 和 `ClassLoader`：
 
 1. 读配置：`Config.loadFromCache(ctx)`（上次落盘的 `files/vloc_cfg.txt`）→ 失败则 `Config.loadFromHook(ctx)`（ContentProvider → XSharedPreferences）；
-2. `registerConfigReceiver(ctx)`：动态注册 `com.dsh.vloc.CONFIG` 广播，收到后用 `sCfg.copyFrom(nc)` 原地改同一个 `Config` 对象——所有 hook 闭包持有的就是这个引用，所以坐标立即生效；同时写回 `vloc_cfg.txt`；
-3. `requestFreshConfig(ctx)`：向 `com.dsh.vloc` 发 `com.dsh.vloc.PULL` 广播（带 `pkg`），让模块 App 把最新配置广播回来。解决「保存时目标 App 没在跑、只读到旧缓存」的问题；
+2. `registerConfigReceiver(ctx)`：动态注册 `com.ncbldl.vloc.CONFIG` 广播，收到后用 `sCfg.copyFrom(nc)` 原地改同一个 `Config` 对象——所有 hook 闭包持有的就是这个引用，所以坐标立即生效；同时写回 `vloc_cfg.txt`；
+3. `requestFreshConfig(ctx)`：向 `com.ncbldl.vloc` 发 `com.ncbldl.vloc.PULL` 广播（带 `pkg`），让模块 App 把最新配置广播回来。解决「保存时目标 App 没在跑、只读到旧缓存」的问题；
 4. 如果 `cfg.enabled` 且该应用在生效范围里，依次安装各层 hook（每层单独 try/catch，互不影响）。
 
 ### 配置同步通道
@@ -47,9 +47,9 @@ LSPosed 按 `app/assets/xposed_init` 加载 `com.dsh.vloc.HookEntry`，它实现
 | 方向 | 载体 |
 | --- | --- |
 | 模块 App → 磁盘 | `Config.saveLocal()`：同步写 `files/vloc_ui.txt`（`key=value`，带 `fsync`），SharedPreferences 留一份 |
-| 模块 App → 运行中的目标进程 | `MainActivity.sendConfigBroadcast()` 发 `com.dsh.vloc.CONFIG`（`setPackage` 定向），`HookEntry` 里的接收器改内存配置并落盘 |
-| 目标进程 → 模块 App（拉最新） | `HookEntry.requestFreshConfig()` 发 `com.dsh.vloc.PULL`，模块里的 `ConfigPushReceiver` 收到后 `Config.loadLocal()` + 广播 `CONFIG` 回去 |
-| 目标进程冷启动读配置 | `Config.loadFromCache()` 读 `files/vloc_cfg.txt`；没有则走 `ConfigProvider`（`content://com.dsh.vloc.config`，`call("get")` 返回 Bundle），再退回 `XSharedPreferences` |
+| 模块 App → 运行中的目标进程 | `MainActivity.sendConfigBroadcast()` 发 `com.ncbldl.vloc.CONFIG`（`setPackage` 定向），`HookEntry` 里的接收器改内存配置并落盘 |
+| 目标进程 → 模块 App（拉最新） | `HookEntry.requestFreshConfig()` 发 `com.ncbldl.vloc.PULL`，模块里的 `ConfigPushReceiver` 收到后 `Config.loadLocal()` + 广播 `CONFIG` 回去 |
+| 目标进程冷启动读配置 | `Config.loadFromCache()` 读 `files/vloc_cfg.txt`；没有则走 `ConfigProvider`（`content://com.ncbldl.vloc.config`，`call("get")` 返回 Bundle），再退回 `XSharedPreferences` |
 
 ### 1) 系统定位：`LocationHook.java`
 
@@ -93,7 +93,7 @@ LSPosed 按 `app/assets/xposed_init` 加载 `com.dsh.vloc.HookEntry`，它实现
 | `Debug.isDebuggerConnected` / `waitingForDebugger` | false |
 | `java.io.File` 的 `exists/isFile/isDirectory/canRead/canExecute` | 路径以 `/su` 结尾或含 `magisk/xposed/lsposed/superuser/supersu/kernelsu/zygisk/shamiko/riru/apatch/kernelpatch//data/adb` 返回 false |
 | `Class.forName(String, boolean, ClassLoader)`、`ClassLoader.loadClass` | 前缀 `de.robv.android.xposed.`、`io.github.lsposed.`、`org.lsposed.`、`io.github.libxposed.` 抛 `ClassNotFoundException`。注意**不 hook 单参 `Class.forName(String)`**：它靠 `Reflection.getCallerClass()` 推调用方 ClassLoader，被 hook 后 caller 变成框架类，企业微信启动时 androidx.startup 会 CNFE 闪退 |
-| `PackageManager` 的 `getInstalledPackages/getInstalledApplications/getPackageInfo/getApplicationInfo` | 列表里过滤、查询时抛 `NameNotFoundException`：LSPosed 管理器、Magisk、KernelSU、SuperSU、Substrate、`com.dsh.vloc` 等 |
+| `PackageManager` 的 `getInstalledPackages/getInstalledApplications/getPackageInfo/getApplicationInfo` | 列表里过滤、查询时抛 `NameNotFoundException`：LSPosed 管理器、Magisk、KernelSU、SuperSU、Substrate、`com.ncbldl.vloc` 等 |
 | `Runtime.exec` / `ProcessBuilder.start` | 命令里出现 `su` 相关 token 直接抛 `IOException("Permission denied")` |
 | `ActivityManager.getRunningAppProcesses` | 过滤上述敏感包的进程 |
 
@@ -139,14 +139,14 @@ vloc/
 ├── keystore.jks                     # 签名密钥（口令 android，别名 vloc）
 ├── app/
 │   ├── AndroidManifest.xml          # xposedmodule / xposedminversion=82 / xposedscope / 广播接收器 / ContentProvider
-│   ├── assets/xposed_init           # com.dsh.vloc.HookEntry
+│   ├── assets/xposed_init           # com.ncbldl.vloc.HookEntry
 │   ├── res/values/arrays.xml        # xposed_scope：企业微信、钉钉
 │   ├── res/values/strings.xml
 │   ├── res/mipmap-*/ic_launcher.png
-│   └── src/com/dsh/vloc/
+│   └── src/com/ncbldl/vloc/
 │       ├── HookEntry.java           # LSPosed 入口、配置接收与拉取
 │       ├── Config.java              # 配置模型、磁盘缓存、ContentProvider / XSharedPreferences 读取
-│       ├── ConfigProvider.java      # content://com.dsh.vloc.config
+│       ├── ConfigProvider.java      # content://com.ncbldl.vloc.config
 │       ├── ConfigPushReceiver.java  # 收到 PULL 把最新配置广播回去
 │       ├── LocationHook.java        # 系统 Location / LocationManager
 │       ├── SdkHook.java             # 高德 / 钉钉 / 腾讯定位 SDK

@@ -1,4 +1,4 @@
-package com.dsh.vloc;
+package com.ncbldl.vloc;
 
 import android.app.ActivityManager;
 import android.content.ContentResolver;
@@ -55,7 +55,7 @@ final class DetectHook {
             "com.topjohnwu.magisk", "me.weishu.kernelsu", "me.weishu.kernelsu.next",
             "com.kingroot.kinguser", "com.kingouser.com", "eu.chainfire.supersu",
             "com.noshufou.android.su", "com.noshufou.android.su.elite", "com.saurik.substrate",
-            "com.dsh.vloc", "io.github.vvb2060.mahoshojo", "com.rifsxd.ksunext",
+            "com.ncbldl.vloc", "io.github.vvb2060.mahoshojo", "com.rifsxd.ksunext",
             "com.dergoogler.mmrl"
     };
 

@@ -1,4 +1,4 @@
-package com.dsh.vloc;
+package com.ncbldl.vloc;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -15,13 +15,13 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 /**
  * LSPosed 入口：只在企业微信 / 钉钉进程里工作。
  * 配置读取顺序：目标 App 私有目录里的缓存文件 → ContentProvider → XSharedPreferences。
- * 同时注册 com.dsh.vloc.CONFIG 广播：模块 App 点「保存配置」时会广播过来，
+ * 同时注册 com.ncbldl.vloc.CONFIG 广播：模块 App 点「保存配置」时会广播过来，
  * 收到后写缓存文件并原地更新配置对象（hook 闭包持有同一个对象，坐标立即生效）。
  */
 public final class HookEntry implements IXposedHookLoadPackage {
     public static final String PKG_WEWORK = "com.tencent.wework";
     public static final String PKG_DINGTALK = "com.alibaba.android.rimet";
-    public static final String ACTION_CONFIG = "com.dsh.vloc.CONFIG";
+    public static final String ACTION_CONFIG = "com.ncbldl.vloc.CONFIG";
 
     private static boolean installed = false;
     private static Config sCfg;
@@ -118,8 +118,8 @@ public final class HookEntry implements IXposedHookLoadPackage {
      */
     private static void requestFreshConfig(Context ctx) {
         try {
-            Intent i = new Intent("com.dsh.vloc.PULL");
-            i.setPackage("com.dsh.vloc");
+            Intent i = new Intent("com.ncbldl.vloc.PULL");
+            i.setPackage("com.ncbldl.vloc");
             i.putExtra("pkg", ctx.getPackageName());
             ctx.sendBroadcast(i);
             XposedBridge.log("[vloc] 已向模块请求最新配置");

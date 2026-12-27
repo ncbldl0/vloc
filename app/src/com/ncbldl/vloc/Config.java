@@ -1,4 +1,4 @@
-package com.dsh.vloc;
+package com.ncbldl.vloc;
 
 import android.content.ContentResolver;
 import android.content.Context;
@@ -22,7 +22,7 @@ import de.robv.android.xposed.XposedBridge;
  */
 public final class Config {
     public static final String PREFS = "vloc";
-    public static final String AUTHORITY = "com.dsh.vloc.config";
+    public static final String AUTHORITY = "com.ncbldl.vloc.config";
 
     /** 总开关 */
     public boolean enabled = false;
@@ -238,7 +238,7 @@ public final class Config {
             XposedBridge.log("[vloc] ContentProvider 调用失败: " + t);
         }
         try {
-            XSharedPreferences xsp = new XSharedPreferences("com.dsh.vloc", PREFS);
+            XSharedPreferences xsp = new XSharedPreferences("com.ncbldl.vloc", PREFS);
             xsp.reload();
             Config c = new Config();
             c.enabled = xsp.getBoolean("enabled", false);

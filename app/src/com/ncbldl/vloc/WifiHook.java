@@ -1,4 +1,4 @@
-package com.dsh.vloc;
+package com.ncbldl.vloc;
 
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiInfo;
