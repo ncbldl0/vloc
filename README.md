@@ -1,6 +1,6 @@
 # 虚拟定位 · 企业微信 / 钉钉（LSPosed 模块）
 
-一个跑在 **root + LSPosed** 环境下的打卡虚拟定位模块：只勾选作用域后，在 **企业微信（`com.tencent.wework`）** 和 **钉钉（`com.alibaba.android.rimet`）** 进程里把系统定位、定位 SDK、NMEA 原始语句、基站 / WiFi 指纹全部替换成你配置的坐标（**GCJ-02**）。
+一个跑在 **root + LSPosed** 环境下的打卡虚拟定位模块：只勾选作用域后，在 **企业微信（`com.tencent.wework`）** 和 **钉钉（`com.alibaba.android.rimet`）** 进程里把系统定位、定位 SDK、NMEA 原始语句、基站 / WiFi 指纹全部替换成你配置的坐标（**GCJ-02**）。按理说也适用于微信等使用系统定位 / 腾讯定位 SDK 的平台，但未验证。
 
 界面是苹果「液态玻璃」风格，纯代码搭 UI、不依赖 AndroidX，所有交互走解析解弹簧动画。
 
@@ -18,24 +18,24 @@
 
 ## 安装与使用
 
-1. 手机已有 root（KernelSU / Magisk）和 LSPosed。建议同时开 Shamiko / 隐藏 Root 列表，把企业微信、钉钉加进隐藏列表。
+1. 手机已有 root（KernelSU / Magisk）和 LSPosed。建议同时开 Shamiko / 隐藏 Root 列表，把企业微信、钉钉（以及要用的微信等）加进隐藏列表。
 2. 安装 `vloc-1.0.0.apk`。
-3. 打开 LSPosed 管理器 → 模块 → 找到「虚拟定位」→ 启用 → 勾选作用域：**企业微信**、**钉钉**（没装钉钉可以只勾企业微信）。
+3. 打开 LSPosed 管理器 → 模块 → 找到「虚拟定位」→ 启用 → 勾选作用域：**企业微信**、**钉钉**（没装钉钉可以只勾企业微信）。要用微信等其它应用就手动把那个 App 也勾进作用域（未验证）。
 4. 打开「虚拟定位」App：
    - 打开「启用虚拟定位」总开关；
    - 填纬度和经度（GCJ-02）。点「打开高德坐标拾取器」去 `lbs.amap.com/tools/picker` 取点；手机 GPS 的 WGS84 坐标点 `WGS84→GCJ02`，百度坐标点 `BD09→GCJ02`；也可以复制「纬度,经度」后点「粘贴坐标」；
    - 精度填 10~30 米比较自然，海拔随便；
-   - 「生效应用」里勾企业微信 / 钉钉；「隐藏 Root / Xposed 检测」默认开；
+   - 「生效应用」里勾企业微信 / 钉钉 / 微信等其他应用；「隐藏 Root / Xposed 检测」默认开；
    - 需要打卡 WiFi 时打开「伪造办公 WiFi」并填 SSID、BSSID；
    - 点「保存配置」。
-5. **强行停止** 企业微信 / 钉钉（设置 → 应用 → 强行停止），再重新打开，进入打卡页即可看到位置已变。
+5. **强行停止** 企业微信 / 钉钉（设置 → 应用 → 强行停止），再重新打开，进入打卡页即可看到位置已变。微信同理（未验证）。
 6. 日志：LSPosed 管理器 → 日志，过滤 `vloc`。
 
 ## 实现原理
 
 ### 入口：`app/src/com/ncbldl/vloc/HookEntry.java`
 
-LSPosed 按 `app/assets/xposed_init` 加载 `com.ncbldl.vloc.HookEntry`，它实现 `IXposedHookLoadPackage`，只在 `com.tencent.wework` / `com.alibaba.android.rimet` 两个包里干活。hook `android.app.Application.attach(Context)`，在 `afterHookedMethod` 里拿到 `Context` 和 `ClassLoader`：
+LSPosed 按 `app/assets/xposed_init` 加载 `com.ncbldl.vloc.HookEntry`，它实现 `IXposedHookLoadPackage`，对 LSPosed 作用域里的任意应用都走同一套流程（跳过 `android` 系统进程和模块自己）：企业微信、钉钉按各自开关判断，微信及其他手动勾选作用域的应用由「微信等其他应用」开关控制。模块本身不检测、不限制目标包名，只要你在 LSPosed 里把某个 App 勾进作用域，它就会拿到同一套定位 hook。hook `android.app.Application.attach(Context)`，在 `afterHookedMethod` 里拿到 `Context` 和 `ClassLoader`：
 
 1. 读配置：`Config.loadFromCache(ctx)`（上次落盘的 `files/vloc_cfg.txt`）→ 失败则 `Config.loadFromHook(ctx)`（ContentProvider → XSharedPreferences）；
 2. `registerConfigReceiver(ctx)`：动态注册 `com.ncbldl.vloc.CONFIG` 广播，收到后用 `sCfg.copyFrom(nc)` 原地改同一个 `Config` 对象——所有 hook 闭包持有的就是这个引用，所以坐标立即生效；同时写回 `vloc_cfg.txt`；
@@ -140,14 +140,14 @@ vloc/
 ├── app/
 │   ├── AndroidManifest.xml          # xposedmodule / xposedminversion=82 / xposedscope / 广播接收器 / ContentProvider
 │   ├── assets/xposed_init           # com.ncbldl.vloc.HookEntry
-│   ├── res/values/arrays.xml        # xposed_scope：企业微信、钉钉
+│   ├── res/values/arrays.xml        # xposed_scope：企业微信、钉钉、微信
 │   ├── res/values/strings.xml
 │   ├── res/mipmap-*/ic_launcher.png
 │   └── src/com/ncbldl/vloc/
 │       ├── HookEntry.java           # LSPosed 入口、配置接收与拉取
 │       ├── Config.java              # 配置模型、磁盘缓存、ContentProvider / XSharedPreferences 读取
 │       ├── ConfigProvider.java      # content://com.ncbldl.vloc.config
-│       ├── ConfigPushReceiver.java  # 收到 PULL 把最新配置广播回去
+│       ├── ConfigPushReceiver.java  # 收到任意目标进程的 PULL 把最新配置广播回去
 │       ├── LocationHook.java        # 系统 Location / LocationManager
 │       ├── SdkHook.java             # 高德 / 钉钉 / 腾讯定位 SDK
 │       ├── NmeaHook.java            # NMEA 监听器代理
@@ -163,6 +163,8 @@ vloc/
 ## 已验证环境与已知边界
 
 - 验证环境：Android 17 + LSPosed 2.2.2 + 企业微信；模块只改运行时返回值，不动目标 APK，不影响其签名校验。
+- 微信等其他应用未验证：代码不区分包名，勾进作用域就会装 hook，但微信有自己的加固和反作弊检测，是否生效取决于它的定位实现与检测强度；钉钉同样未在本机实测。
+- 模块自身不做任何“检测别的软件”的动作，不会因为目标不是企业微信/钉钉就拒绝生效；只有作用域没勾、总开关/对应开关没开、或目标 App 没被强停重启才会看不到效果。
 - Android 17 上 `AppOpsManager` 的 4 参数 `unsafeCheckOp / noteOp / startOp / startOpNoThrow` 不存在，hook 会报 `NoSuchMethodError` 并跳过（日志里有记录，不影响其它层）。
 - 钉钉未在本机实测，按包名 `com.alibaba.android.rimet` 写好作用域和 SDK hook，装钉钉后勾选即可。
 - 「隐藏 Root / Xposed 检测」是 Java 层过滤，原生层 / `/proc/self/maps` 的检测主要靠 Shamiko / DenyList。

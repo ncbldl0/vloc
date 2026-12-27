@@ -48,7 +48,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="企业微信 / 钉钉 打卡虚拟定位（GCJ-02）" />
+            android:value="企业微信 / 钉钉 / 微信等 打卡虚拟定位（GCJ-02，微信等未验证）" />
         <meta-data
             android:name="xposedminversion"
             android:value="82" />

@@ -3,5 +3,6 @@
     <string-array name="xposed_scope">
         <item>com.tencent.wework</item>
         <item>com.alibaba.android.rimet</item>
+        <item>com.tencent.mm</item>
     </string-array>
 </resources>

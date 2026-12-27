@@ -13,7 +13,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
- * LSPosed 入口：只在企业微信 / 钉钉进程里工作。
+ * LSPosed 入口：企业微信 / 钉钉 / 微信等（后者未验证，需在作用域里手动勾选）。
  * 配置读取顺序：目标 App 私有目录里的缓存文件 → ContentProvider → XSharedPreferences。
  * 同时注册 com.ncbldl.vloc.CONFIG 广播：模块 App 点「保存配置」时会广播过来，
  * 收到后写缓存文件并原地更新配置对象（hook 闭包持有同一个对象，坐标立即生效）。
@@ -21,6 +21,8 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 public final class HookEntry implements IXposedHookLoadPackage {
     public static final String PKG_WEWORK = "com.tencent.wework";
     public static final String PKG_DINGTALK = "com.alibaba.android.rimet";
+    /** 微信（未验证，需在 LSPosed 作用域里勾选） */
+    public static final String PKG_WECHAT = "com.tencent.mm";
     public static final String ACTION_CONFIG = "com.ncbldl.vloc.CONFIG";
 
     private static boolean installed = false;
@@ -31,7 +33,10 @@ public final class HookEntry implements IXposedHookLoadPackage {
 
     @Override
     public void handleLoadPackage(final XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
-        if (!PKG_WEWORK.equals(lpparam.packageName) && !PKG_DINGTALK.equals(lpparam.packageName)) {
+        String pkg = lpparam.packageName;
+        // 跳过系统进程和模块自己；其余包（企业微信 / 钉钉 / 微信 / 用户手动勾进作用域的应用）
+        // 都走同一套流程，最终是否生效由配置里的 hookWeWork / hookDingTalk / hookOthers 决定
+        if (pkg == null || "android".equals(pkg) || "com.ncbldl.vloc".equals(pkg)) {
             return;
         }
         try {
@@ -75,7 +80,8 @@ public final class HookEntry implements IXposedHookLoadPackage {
     private static boolean scopeAllowed(Config cfg) {
         if (PKG_WEWORK.equals(sPkg)) return cfg.hookWeWork;
         if (PKG_DINGTALK.equals(sPkg)) return cfg.hookDingTalk;
-        return false;
+        // 微信及其他手动勾选作用域的应用，统一由 hookOthers 控制
+        return cfg.hookOthers;
     }
 
     /** 监听模块 App 发来的配置广播（跨进程，不依赖包可见性） */

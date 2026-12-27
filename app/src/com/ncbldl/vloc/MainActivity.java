@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     private static final int INK = 0xFF0F172A;
     private static final int SUB = 0xFF64748B;
 
-    private IosSwitch swEnabled, swWeWork, swDingTalk, swHide, swWifi;
+    private IosSwitch swEnabled, swWeWork, swDingTalk, swOthers, swHide, swWifi;
     private GlassEditText etLat, etLng, etAcc, etAlt, etSsid, etBssid;
     private TextView tvStatus;
     private View wifiFields;
@@ -159,7 +159,7 @@ public class MainActivity extends Activity {
         col.addView(tvStatus, new LinearLayout.LayoutParams(MATCH, WRAP));
 
         TextView tip = new TextView(this);
-        tip.setText("使用：LSPosed 管理器启用本模块并勾选企业微信 / 钉钉 → 这里填好坐标点保存 → 强行停止目标 App 后重新打开 → 进打卡页看定位。\n\n坐标用 GCJ-02（高德坐标拾取器取到的值）；手机 GPS 的 WGS84 点「WGS84→GCJ02」转换。日志过滤「vloc」。");
+        tip.setText("使用：LSPosed 管理器启用本模块并勾选企业微信 / 钉钉（微信等其他应用需手动勾进作用域，未验证）→ 这里填好坐标点保存 → 强行停止目标 App 后重新打开 → 进打卡页看定位。\n\n坐标用 GCJ-02（高德坐标拾取器取到的值）；手机 GPS 的 WGS84 点「WGS84→GCJ02」转换。日志过滤「vloc」。");
         tip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         tip.setTextColor(0x9964748B);
         tip.setLineSpacing(dp(3), 1f);
@@ -337,6 +337,9 @@ public class MainActivity extends Activity {
         swDingTalk = new IosSwitch(this);
         v.addView(switchRow("钉钉", "com.alibaba.android.rimet", swDingTalk), new LinearLayout.LayoutParams(MATCH, WRAP));
         v.addView(divider());
+        swOthers = new IosSwitch(this);
+        v.addView(switchRow("微信等其他应用", "需在 LSPosed 作用域里手动勾选，未验证", swOthers), new LinearLayout.LayoutParams(MATCH, WRAP));
+        v.addView(divider());
         swHide = new IosSwitch(this);
         v.addView(switchRow("隐藏 Root / Xposed 检测", "过滤 su、Magisk、LSPosed 痕迹与 mock 标志", swHide),
                 new LinearLayout.LayoutParams(MATCH, WRAP));
@@ -502,6 +505,7 @@ public class MainActivity extends Activity {
         etAlt.setText(String.valueOf(c.altitude));
         swWeWork.setChecked(c.hookWeWork);
         swDingTalk.setChecked(c.hookDingTalk);
+        swOthers.setChecked(c.hookOthers);
         swHide.setChecked(c.hideDetect);
         swWifi.setChecked(c.fakeWifi);
         wifiFields.setVisibility(c.fakeWifi ? View.VISIBLE : View.GONE);
@@ -546,6 +550,7 @@ public class MainActivity extends Activity {
         c.altitude = alt;
         c.hookWeWork = swWeWork.isChecked();
         c.hookDingTalk = swDingTalk.isChecked();
+        c.hookOthers = swOthers.isChecked();
         c.hideDetect = swHide.isChecked();
         c.fakeWifi = swWifi.isChecked();
         c.wifiSsid = etSsid.getText().toString().trim();
@@ -553,7 +558,7 @@ public class MainActivity extends Activity {
         c.saveLocal(this);
         sendConfigBroadcast(c);
         updateStatus(c);
-        toast("已保存；企业微信 / 钉钉在跑会立即生效，没在跑下次启动也会自动取最新配置");
+        toast("已保存；目标应用在跑会立即生效，没在跑下次启动也会自动取最新配置");
     }
 
     /** 从剪贴板粘贴「纬度,经度」 */
@@ -596,7 +601,7 @@ public class MainActivity extends Activity {
 
     /** 把配置广播给目标 App 进程（已注入的进程收到后立即生效，不依赖重启） */
     private void sendConfigBroadcast(Config c) {
-        String[] pkgs = {HookEntry.PKG_WEWORK, HookEntry.PKG_DINGTALK};
+        String[] pkgs = {HookEntry.PKG_WEWORK, HookEntry.PKG_DINGTALK, HookEntry.PKG_WECHAT};
         for (String pkg : pkgs) {
             try {
                 Intent i = new Intent(HookEntry.ACTION_CONFIG);

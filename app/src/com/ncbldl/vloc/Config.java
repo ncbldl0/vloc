@@ -18,7 +18,7 @@ import de.robv.android.xposed.XposedBridge;
 /**
  * 模块配置。
  * 模块 App 侧用 {@link #loadLocal(Context)} / {@link #saveLocal(Context)} 读写 SharedPreferences；
- * 被注入的进程（企业微信 / 钉钉）通过 ContentProvider 读取，ContentProvider 不可用时退回 XSharedPreferences。
+ * 被注入的进程（企业微信 / 钉钉 / 微信等）通过 ContentProvider 读取，ContentProvider 不可用时退回 XSharedPreferences。
  */
 public final class Config {
     public static final String PREFS = "vloc";
@@ -36,6 +36,8 @@ public final class Config {
     public double altitude = 43.0;
     public boolean hookWeWork = true;
     public boolean hookDingTalk = true;
+    /** 其他应用（如微信，需在 LSPosed 作用域里手动勾选，未验证） */
+    public boolean hookOthers = true;
     /** 是否屏蔽 Root / Xposed 检测 */
     public boolean hideDetect = true;
     /** 是否伪造 WiFi 信息（公司要求连办公 WiFi 打卡时用） */
@@ -52,6 +54,7 @@ public final class Config {
         c.altitude = altitude;
         c.hookWeWork = hookWeWork;
         c.hookDingTalk = hookDingTalk;
+        c.hookOthers = hookOthers;
         c.hideDetect = hideDetect;
         c.fakeWifi = fakeWifi;
         c.wifiSsid = wifiSsid;
@@ -69,6 +72,7 @@ public final class Config {
         b.putDouble("altitude", altitude);
         b.putBoolean("hookWeWork", hookWeWork);
         b.putBoolean("hookDingTalk", hookDingTalk);
+        b.putBoolean("hookOthers", hookOthers);
         b.putBoolean("hideDetect", hideDetect);
         b.putBoolean("fakeWifi", fakeWifi);
         b.putString("wifiSsid", wifiSsid == null ? "" : wifiSsid);
@@ -87,6 +91,7 @@ public final class Config {
         c.altitude = b.getDouble("altitude", c.altitude);
         c.hookWeWork = b.getBoolean("hookWeWork", true);
         c.hookDingTalk = b.getBoolean("hookDingTalk", true);
+        c.hookOthers = b.getBoolean("hookOthers", true);
         c.hideDetect = b.getBoolean("hideDetect", true);
         c.fakeWifi = b.getBoolean("fakeWifi", false);
         c.wifiSsid = b.getString("wifiSsid", "");
@@ -107,6 +112,7 @@ public final class Config {
         c.altitude = Double.longBitsToDouble(sp.getLong("altitude", Double.doubleToLongBits(c.altitude)));
         c.hookWeWork = sp.getBoolean("hookWeWork", true);
         c.hookDingTalk = sp.getBoolean("hookDingTalk", true);
+        c.hookOthers = sp.getBoolean("hookOthers", true);
         c.hideDetect = sp.getBoolean("hideDetect", true);
         c.fakeWifi = sp.getBoolean("fakeWifi", false);
         c.wifiSsid = sp.getString("wifiSsid", "");
@@ -126,6 +132,7 @@ public final class Config {
         e.putLong("altitude", Double.doubleToLongBits(altitude));
         e.putBoolean("hookWeWork", hookWeWork);
         e.putBoolean("hookDingTalk", hookDingTalk);
+        e.putBoolean("hookOthers", hookOthers);
         e.putBoolean("hideDetect", hideDetect);
         e.putBoolean("fakeWifi", fakeWifi);
         e.putString("wifiSsid", wifiSsid == null ? "" : wifiSsid);
@@ -167,6 +174,7 @@ public final class Config {
                 else if ("altitude".equals(k)) c.altitude = Double.parseDouble(v);
                 else if ("hookWeWork".equals(k)) c.hookWeWork = "1".equals(v) || "true".equals(v);
                 else if ("hookDingTalk".equals(k)) c.hookDingTalk = "1".equals(v) || "true".equals(v);
+                else if ("hookOthers".equals(k)) c.hookOthers = "1".equals(v) || "true".equals(v);
                 else if ("hideDetect".equals(k)) c.hideDetect = "1".equals(v) || "true".equals(v);
                 else if ("fakeWifi".equals(k)) c.fakeWifi = "1".equals(v) || "true".equals(v);
                 else if ("wifiSsid".equals(k)) c.wifiSsid = v;
@@ -191,6 +199,7 @@ public final class Config {
             sb.append("altitude=").append(c.altitude).append('\n');
             sb.append("hookWeWork=").append(c.hookWeWork ? 1 : 0).append('\n');
             sb.append("hookDingTalk=").append(c.hookDingTalk ? 1 : 0).append('\n');
+            sb.append("hookOthers=").append(c.hookOthers ? 1 : 0).append('\n');
             sb.append("hideDetect=").append(c.hideDetect ? 1 : 0).append('\n');
             sb.append("fakeWifi=").append(c.fakeWifi ? 1 : 0).append('\n');
             sb.append("wifiSsid=").append(c.wifiSsid == null ? "" : c.wifiSsid).append('\n');
@@ -211,6 +220,7 @@ public final class Config {
         altitude = o.altitude;
         hookWeWork = o.hookWeWork;
         hookDingTalk = o.hookDingTalk;
+        hookOthers = o.hookOthers;
         hideDetect = o.hideDetect;
         fakeWifi = o.fakeWifi;
         wifiSsid = o.wifiSsid;
@@ -250,6 +260,7 @@ public final class Config {
             c.altitude = Double.longBitsToDouble(xsp.getLong("altitude", Double.doubleToLongBits(c.altitude)));
             c.hookWeWork = xsp.getBoolean("hookWeWork", true);
             c.hookDingTalk = xsp.getBoolean("hookDingTalk", true);
+            c.hookOthers = xsp.getBoolean("hookOthers", true);
             c.hideDetect = xsp.getBoolean("hideDetect", true);
             c.fakeWifi = xsp.getBoolean("fakeWifi", false);
             c.wifiSsid = xsp.getString("wifiSsid", "");
